@@ -1,0 +1,74 @@
+/* Última novedad, bajo el título, y línea de tiempo de los casos que evolucionan. */
+.ultima-novedad {
+  margin-top: 22px;
+  padding: 14px 18px;
+  border-left: 3px solid var(--red);
+  background: var(--relieve);
+  font: 400 15px/1.55 var(--sans);
+  letter-spacing: -0.015em;
+}
+.ultima-novedad a {
+  white-space: nowrap;
+}
+article .cronologia {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  font: 400 16px/1.5 var(--sans);
+  letter-spacing: -0.015em;
+}
+.cronologia li {
+  position: relative;
+  margin: 0;
+  padding: 0 0 24px 28px;
+}
+.cronologia li:last-child {
+  padding-bottom: 0;
+}
+/* La línea une cada día con el anterior y acaba en el primero. */
+.cronologia li:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 12px;
+  bottom: -6px;
+  width: 1px;
+  background: var(--borde-fuerte);
+}
+.cronologia li::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 6px;
+  width: 11px;
+  height: 11px;
+  box-sizing: border-box;
+  border: 2px solid var(--borde-fuerte);
+  border-radius: 50%;
+  background: var(--papel);
+}
+.cronologia li:first-child::after {
+  border-color: var(--red);
+  background: var(--red);
+}
+article .cronologia p {
+  margin: 8px 0 0;
+}
+article .cronologia .dia + p {
+  margin-top: 4px;
+}
+article .cronologia .dia {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+.cronologia .dia strong {
+  color: var(--red);
+}
+.cronologia a {
+  font-size: 14px;
+  white-space: nowrap;
+}

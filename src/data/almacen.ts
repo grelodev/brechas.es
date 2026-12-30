@@ -99,7 +99,7 @@ interface Comprobacion {
 
 const intervaloSuave = 5 * 60_000
 const intervaloDuro = 15 * 60_000
-const formato = '3'
+const formato = '4'
 const alfabeticoEs = new Intl.Collator('es').compare
 const alfabeticoCa = new Intl.Collator('ca').compare
 const ultimaMigracion =
@@ -458,7 +458,7 @@ function construirDetalles(copia: CopiaDetalle): Detalles {
 async function obtenerCopiaIndice(actual: string): Promise<CopiaIndice> {
   const enCache = await recuperar<CopiaIndice>('i:' + actual)
   if (enCache) return enCache
-  const enKv = await recuperarKV<CopiaIndice>('i3:' + actual)
+  const enKv = await recuperarKV<CopiaIndice>('i4:' + actual)
   if (enKv) {
     guardar('i:' + actual, enKv)
     return enKv

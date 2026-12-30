@@ -47,3 +47,22 @@ test('distingue lo que está sin confirmar de lo que no se ha detallado', () => 
   expect(estaSinDetallar('Datos de clientes, sin detallar.')).toBe(true)
   expect(estaSinDetallar('Los datos personales que figuran en las denuncias de tráfico.')).toBe(false)
 })
+
+test('reconoce mensajes, datos económicos, denuncias, IP, firma y usuario', () => {
+  expect(detallar('Nombre y mensajes entre usuarios del aula.', [])).toBe('nj')
+  expect(detallar('Nombre y conversaciones con el asistente.', [])).toBe('nj')
+  expect(detallar('Nombre, deudas e ingresos mensuales.', [])).toBe('ny')
+  expect(detallar('Los datos que figuran en las denuncias de tráfico.', [])).toBe('z')
+  expect(detallar('Nombre, dirección IP y firma.', [])).toBe('nwb')
+  expect(detallar('Nombre de usuario y correo electrónico.', ['contacto'])).toBe('eu')
+})
+
+test('no confunde esos datos con otras expresiones', () => {
+  expect(detallar('Nombre. El aviso advierte de mensajes que citen tu nombre de usuario.', [])).toBe('n')
+  expect(detallar('Nombre, según la firma Hudson Rock.', [])).toBe('n')
+  expect(detallar('Nombre y documentos pendientes de firma.', [])).toBe('n')
+  expect(detallar('Nombre y saldo de puntos. Los datos varían según cada usuario, dice.', [])).toBe('n')
+  expect(detallar('Nombre. La empresa excluye la dirección IP y los mensajes con clientes.', [])).toBe(
+    'n',
+  )
+})

@@ -3,6 +3,7 @@
 import { strict as assert } from 'node:assert'
 import { accessSync } from 'node:fs'
 import { setTimeout } from 'node:timers/promises'
+import { parrafos } from '../src/data/parrafos.ts'
 import { comprobarTraducciones, traducirRegistro } from './traducciones.mjs'
 import { leerRegistro } from './registro.mjs'
 import { ultimasAltas } from '../src/data/altas.ts'
@@ -36,7 +37,7 @@ import {
 
 const registro = leerRegistro()
 console.log(comprobarTraducciones(registro) + ' textos del registro con traducción al catalán')
-const { brechas, empresas, historial, fuentes, origenes, sanciones, certificaciones } = registro
+const { brechas, empresas, historial, fuentes, origenes, sanciones, certificaciones, cronologia } = registro
 const anios = [...new Set(brechas.map((b) => b.fecha.slice(0, 4)))]
 const letrasDe = new Map(brechas.map((b) => [slug(b), detallar(b.datos, leerDatos(b.expuestos))]))
 
@@ -71,6 +72,7 @@ for (const fila of [
   ...fuentes,
   ...origenes,
   ...certificaciones,
+  ...cronologia,
   ...sanciones,
   [...registro.traducciones.values()],
 ])
@@ -82,6 +84,17 @@ for (const fila of [
 // Lo que la entidad excluye o asegura solo el atacante no se cuenta como expuesto.
 assert.equal(detallar('Nombre y correo. La tienda excluye teléfonos y pedidos.', ['contacto']), 'ne')
 assert.equal(detallar('Sin confirmar. El atacante dice tener nombres.', []), '')
+
+// Las negritas de la ficha tienen que estar tal cual en un párrafo, en los dos idiomas.
+for (const [local, ca] of [[registro], [traducirRegistro(registro), true]])
+  for (const b of local.brechas) {
+    const textos = [b.hechos, b.datos, b.respuesta, b.consejo].flatMap((texto) => parrafos(texto, ca))
+    for (const frase of b.destacados?.split(' | ') ?? [])
+      assert(
+        textos.some((texto) => texto.includes(frase)),
+        `No está en los textos de ${slug(b)}${ca ? ' en catalán' : ''}: «${frase}»`,
+      )
+  }
 
 // Datos expuestos, plazos y origen de cada brecha.
 const porOrigen = new Set(origenes.map((o) => o.id))
@@ -111,6 +124,18 @@ for (const s of sanciones) {
   if (s.url) enlaceWeb(s.url)
   assert(s.tipo !== 'multa' || s.importe || s.pagado, 'Multa sin importe en ' + slug(s))
   assert(!s.importe || !s.pagado || s.pagado <= s.importe, 'Pagó más que la multa en ' + slug(s))
+}
+for (const [id, hitos] of Map.groupBy(cronologia, slug)) {
+  const caso = brechas.find((b) => slug(b) === id)
+  assert(new Set(hitos.map((h) => h.dia)).size > 1, 'La cronología necesita al menos dos días en ' + id)
+  for (const { dia, texto, url } of hitos) {
+    assert(dia <= caso.revision, 'Hecho posterior a la última revisión en ' + id + ' · ' + dia)
+    assert(/^\S.{0,158}\.$/.test(texto), 'Hecho sin punto final o de más de 160 caracteres en ' + id)
+    assert(
+      fuentes.some((f) => slug(f) === id && f.url === url),
+      'El enlace de la cronología no está en las fuentes de ' + id + ' · ' + url,
+    )
+  }
 }
 for (const c of certificaciones) {
   enlaceWeb(c.url)

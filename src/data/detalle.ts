@@ -34,6 +34,24 @@ const patrones: [letra: string, patron: RegExp][] = [
     /\breservas?\b|\bestancia\b|\bbilletes?\b|\btrayectos\b|\bhotel(es)?\b|\bviajes\b|alojamiento|datos de vuelos/,
   ],
   ['v', /\bmatriculas?\b|bastidor/],
+  [
+    'u',
+    /(?<!\btu )\bnombres? de usuario\b|\busuarios? y (las? )?contrasenas?\b|(?<!\bcada )\busuario,|\b(numero|identificador|codigo) (interno )?de (cliente|socio|usuario|estudiante|viajero)\b/,
+  ],
+  [
+    'j',
+    /\bconversacion(es)?\b|\bchats?\b|\bmensajes? (con|entre|enviados?|del aula)\b|consultas al soporte|contenido de los correos|historial de las sesiones/,
+  ],
+  [
+    'y',
+    /(datos|informacion|situacion) (economic|financier)|\bingresos\b|\bdeudas?\b|\bsaldo\b(?! de puntos)|movimientos bancarios|\binversiones\b|\birpf\b|ayudas (economicas|recibidas)|\bprestamos?\b|\bhipotecas?\b/,
+  ],
+  [
+    'z',
+    /\bdenuncias?\b|\bsancion(es)?\b|\binfraccion(es)?\b|\bmultas?\b|procedimientos? penal|resoluciones judiciales|antecedentes penales|delitos sexuales/,
+  ],
+  ['w', /\bip\b|\bubicacion(es)?\b|\bgeolocalizacion\b|\blocalizacion\b/],
+  ['b', /(?<!\bla |\bpendientes de )\bfirmas?\b(?! digital)/],
 ]
 
 const sinTildes = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()

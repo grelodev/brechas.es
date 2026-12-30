@@ -1,9 +1,16 @@
 article {
   max-width: 670px;
   margin: 55px auto;
-  font: 400 19px/1.62 var(--serif);
-  letter-spacing: -0.012em;
+  color: var(--texto);
+  font: 400 19px/1.68 var(--serif);
+  letter-spacing: 0;
   overflow-wrap: anywhere;
+}
+article :is(h1, h2, h3, strong, a) {
+  color: var(--ink);
+}
+article p {
+  text-wrap: pretty;
 }
 article h1 {
   font-size: clamp(38px, 5vw, 55px);
@@ -14,7 +21,7 @@ article h2 {
   margin: 40px 0 12px;
 }
 article p + p {
-  margin-top: 16px;
+  margin-top: 1.1em;
 }
 article li {
   margin-bottom: 12px;
@@ -70,11 +77,17 @@ form {
 .meta a.sector:hover {
   color: var(--red);
 }
-.rating .risk {
-  color: var(--ink);
+/* En su propia línea, con la fecha en un extremo y el riesgo en el otro. */
+.aviso-riesgo {
+  display: flex;
+  flex: 1 0 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 22px;
 }
-.rating a {
-  font-size: 13px;
+.rating .ayuda {
+  margin-left: 0;
 }
 .history {
   margin-top: 42px;

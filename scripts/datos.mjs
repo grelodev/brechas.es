@@ -79,7 +79,7 @@ if (remoto && estado === 0 && config.namespace) {
         stdio: 'inherit',
       })
     }
-    subir('datos-i3:' + version, JSON.stringify(indice))
+    subir('datos-i4:' + version, JSON.stringify(indice))
     subir('datos-d:' + version, JSON.stringify(detalle))
     ejecutarCf(
       ['kv', 'keys', 'put', 'datos-version', '--namespace-id', config.namespace, '--body', version],

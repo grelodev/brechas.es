@@ -80,6 +80,11 @@ export const banderas: Record<string, Trazo[]> = {
       'M6.7 1.3H18v1.4H6.7zM6.7 4H18v1.3H6.7zM0 6.7h18V8H0zM0 9.3h18v1.4H0zM2.7 0H4v2.7h2.7V4H4v2.7H2.7V4H0V2.7h2.7z',
     ],
   ],
+  Guatemala: [
+    ...columnas('#4997d0', '#fff', '#4997d0'),
+    ['#48734c', 'M7.5 5q0 2 1.5 2.7Q10.5 7 10.5 5L10 5.2q0 1.3-1 1.7-1-.4-1-1.7z'],
+    ['#ba965d', 'M8.6 5.1h.8v1.4h-.8z'],
+  ],
   Hungría: filas('#c23', '#fff', '#475'),
   Irlanda: columnas('#196', '#fff', '#f83'),
   Italia: columnas('#094', '#fff', '#c23'),
@@ -96,6 +101,13 @@ export const banderas: Record<string, Trazo[]> = {
     ['#3a8a4a', 'M6.9 7q2.1 2.6 4.2 0l.4.7q-2.5 2.8-5 0z'],
   ],
   'Países Bajos': filas('#a12', '#fff', '#248'),
+  Panamá: [
+    ['#fff', fondo],
+    ['#da121a', 'M9 0h9v6H9z'],
+    ['#072357', 'M0 6h9v6H0z'],
+    ['#072357', 'M4.5 1L5 2.5L6.6 2.5L5.4 3.5L5.8 5L4.5 4.1L3.2 5L3.6 3.5L2.4 2.5L4 2.5z'],
+    ['#da121a', 'M13.5 7L14 8.5L15.6 8.5L14.4 9.5L14.8 11L13.5 10.1L12.2 11L12.6 9.5L11.4 8.5L13 8.5z'],
+  ],
   Polonia: filas('#fff', '#d13'),
   Portugal: [
     ['#d11', 'M6 0h12v12H6z'],

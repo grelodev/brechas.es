@@ -8,7 +8,7 @@ import { datos, leerDatos } from '../src/data/guias.ts'
 import { riesgos, slug } from '../src/data/registro.ts'
 
 const recientes = 12
-const tablas = ['empresas', 'origenes', 'brechas', 'sanciones', 'certificaciones', 'fuentes']
+const tablas = ['empresas', 'origenes', 'brechas', 'sanciones', 'certificaciones', 'cronologia', 'fuentes']
 
 const ultima = readdirSync('migrations')
   .filter((archivo) => archivo.endsWith('.sql'))
@@ -50,9 +50,10 @@ const criterios = [
   (b) => porCorreo.has(slug(b)),
   (b) => certificadas.has(slug(b)),
   // `bun run verificar` propone Iberdrola al buscar «iberdola» y busca «teléfono» en el MCP.
-  // Las pruebas del buscador, las instituciones, las reclamaciones y los filtros en catalán usan estas fichas.
+  // Las pruebas del buscador, las instituciones, las reclamaciones, la cronología y los filtros en catalán usan estas fichas.
   ...['iberdrola', 'elejido', 'forus', 'culturajove', 'nuek'].map((id) => (b) => b.empresa === id),
   (b) => slug(b) === 'diputacioncadiz-2026-11-23',
+  (b) => slug(b) === 'icav-2026-12-29',
   (b) => b.sector === 'Salud',
   (b) => /tel[eé]fono/i.test(b.datos),
 ]
@@ -81,6 +82,7 @@ const filtros = {
   brechas: (fila) => elegidas.has(slug(fila)),
   sanciones: (fila) => elegidas.has(slug(fila)),
   certificaciones: (fila) => elegidas.has(slug(fila)),
+  cronologia: (fila) => elegidas.has(slug(fila)),
   fuentes: (fila) => elegidas.has(slug(fila)),
 }
 

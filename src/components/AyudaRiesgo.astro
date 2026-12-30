@@ -1,4 +1,5 @@
 ---
+import '../styles/ayuda-riesgo.css'
 import { idioma } from '../data/idioma'
 
 const { t, enlace } = idioma(Astro.url)
@@ -7,8 +8,8 @@ const { t, enlace } = idioma(Astro.url)
 
 <div id="ayuda-riesgo" popover role="dialog" aria-label={t('Qué significa el riesgo', 'Què significa el risc')}>
   <p>{t(
-    'Es nuestra estimación del daño que la brecha puede causar a una persona. No es una valoración oficial.',
-    'És la nostra estimació del dany que la bretxa pot causar a una persona. No és una valoració oficial.',
+    'El riesgo es nuestra estimación del daño que la brecha puede causar a una persona. No es una valoración oficial.',
+    'El risc és la nostra estimació del dany que la bretxa pot causar a una persona. No és una valoració oficial.',
   )}</p>
   <ul class="niveles">
     <li class="level0"><strong>{t('Muy alto.', 'Molt alt.')}</strong> {t(

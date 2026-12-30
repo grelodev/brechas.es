@@ -31,6 +31,8 @@
 :root {
   color-scheme: light dark;
   --ink: light-dark(#19191b, #f1efeb);
+  /* Textos largos: menos contraste que los títulos, para que no deslumbren en el tema oscuro. */
+  --texto: light-dark(#333337, #d0cbc3);
   --muted: light-dark(#656569, #a5a19b);
   --gris: light-dark(#55565b, #bcb8b1);
   --line: light-dark(#e6e5e4, #2f2d2a);

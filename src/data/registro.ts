@@ -44,6 +44,13 @@ export interface Sancion {
   expediente: string | null
   url: string | null
 }
+/** Un hecho de la cronología de un caso. `medio` es quien lo cuenta, sacado de las fuentes de la ficha. */
+export interface Hito {
+  dia: string
+  texto: string
+  url: string
+  medio: string
+}
 /** Certificado de seguridad vigente cuando ocurrió el incidente. */
 export interface Certificacion {
   empresa: string

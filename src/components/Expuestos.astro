@@ -1,5 +1,6 @@
 ---
 import '../styles/expuestos.css'
+import Parrafos from './Parrafos.astro'
 import { datosCruzables, type Cruzable } from '../data/cruce'
 import { descartar, detallar, estaSinConfirmar, estaSinDetallar } from '../data/detalle'
 import type { Dato } from '../data/guias'
@@ -10,8 +11,9 @@ interface Props {
   original: string
   texto: string
   expuestos: Dato[]
+  destacados: string[]
 }
-const { texto, original, expuestos } = Astro.props
+const { texto, original, expuestos, destacados } = Astro.props
 const cruzables = datosCruzables(ca)
 // Los iconos se deducen del mismo original en ambos idiomas, incluidas las exclusiones.
 
@@ -53,7 +55,7 @@ const cuerpo = resto.charAt(0).toUpperCase() + resto.slice(1)
     <span aria-hidden="true">?</span>
     <div>
       <h3>{aviso}</h3>
-      {cuerpo && <p>{cuerpo}</p>}
+      {cuerpo && <Parrafos texto={cuerpo} {destacados} />}
     </div>
   </div>
 )}
@@ -73,4 +75,4 @@ const cuerpo = resto.charAt(0).toUpperCase() + resto.slice(1)
     </ul>
   </div>
 )}
-{!aviso && <p>{cuerpo}</p>}
+{!aviso && <Parrafos texto={cuerpo} {destacados} />}

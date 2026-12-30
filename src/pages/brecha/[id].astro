@@ -3,14 +3,19 @@ import { registro } from 'virtual:registro-estatico'
 import Layout from '../../components/Layout.astro'
 import '../../styles/articulo.css'
 import '../../styles/ayuda.css'
+import '../../styles/cronologia.css'
+import AyudaRiesgo from '../../components/AyudaRiesgo.astro'
 import Certificado from '../../components/Certificado.astro'
+import Cronologia from '../../components/Cronologia.astro'
 import Etiquetas from '../../components/Etiquetas.astro'
 import Expuestos from '../../components/Expuestos.astro'
 import Externo from '../../components/Externo.astro'
+import Parrafos from '../../components/Parrafos.astro'
 import Riesgo from '../../components/Riesgo.astro'
 import Icon from '../../components/Icon.astro'
 import Logo from '../../components/Logo.astro'
 import Mia from '../../components/Mia.astro'
+import MismoSector from '../../components/MismoSector.astro'
 import Pregunta from '../../components/Pregunta.astro'
 import { cercanas } from '../../data/cercanas'
 import { claveSector, esInstitucion, ruta } from '../../data/filtros'
@@ -46,7 +51,8 @@ export function getStaticPaths({ routePattern }: { routePattern: string }) {
       delSector: cercanas(
         porSector.get(brecha.sector)!.filter((b) => !b.origen || b.origen !== brecha.origen),
         brecha,
-        5,
+        // Llena las filas de dos y de tres tarjetas.
+        6,
       ),
     },
   }))
@@ -61,6 +67,7 @@ const origen = origenes.find((o) => o.id === b.origen)
 const hermanas = b.origen ? brechas.filter((o) => o.origen === b.origen && o.slug !== b.slug) : []
 // Algunos proveedores tienen su propia ficha: en ella sobra decir que el problema estuvo en un proveedor.
 const ajeno = esProveedorAjeno(origen, b.empresa, nombre)
+const ultimoDia = b.cronologia.at(-1)?.dia
 ---
 
 <Layout
@@ -81,16 +88,26 @@ const ajeno = esProveedorAjeno(origen, b.empresa, nombre)
         {nombre}
       </a>
       <Etiquetas empresa={b} porConfirmar={!!b.revisar} enlaces />
-      <span>
-        {avisoDel(b.fecha, ca)}<time datetime={b.fecha}>{fecha(b.fecha, false, ca)}</time>
-      </span>
+      <div class="aviso-riesgo">
+        <span>
+          {avisoDel(b.fecha, ca)}<time datetime={b.fecha}>{fecha(b.fecha, false, ca)}</time>
+        </span>
+        <div class="rating">
+          <span class="sr">{t('Riesgo', 'Risc')}</span> <Riesgo nivel={b.riesgo} soloIcono />
+          <button type="button" class="ayuda" popovertarget="ayuda-riesgo" aria-label={t('Qué significa el riesgo', 'Què significa el risc')}>?</button>
+        </div>
+      </div>
     </div>
     <h1>{b.titulo}</h1>
-    <div class="rating">
-      {t('Riesgo estimado', 'Risc estimat')} <Riesgo nivel={b.riesgo} /> <a href={enlace('/criterios/#riesgo')}>{t('¿Cómo lo valoramos?', 'Com el valorem?')}</a>
-    </div>
+    {ultimoDia && (
+      <p class="ultima-novedad">
+        <strong>{t('Última novedad', 'Darrera novetat')}, <time datetime={ultimoDia}>{fecha(ultimoDia, false, ca)}</time>:</strong>{' '}
+        {b.cronologia.filter((h) => h.dia === ultimoDia).map((h) => h.texto).join(' ')}{' '}
+        <a href="#cronologia">{t('Ver qué ha ido pasando', 'Què ha anat passant')}</a>
+      </p>
+    )}
     <h2>{t('Qué pasó', 'Què va passar')}</h2>
-    <p>{b.hechos}</p>
+    <Parrafos texto={b.hechos} destacados={b.destacados} />
     {plazo && (
       <p>
         {plazo} <a href={enlace('/plazos/')}>{t('Cuánto tardan otras entidades', 'Quant triguen altres entitats')}</a>.
@@ -118,10 +135,11 @@ const ajeno = esProveedorAjeno(origen, b.empresa, nombre)
         </p>
       )
     )}
+    {ultimoDia && <Cronologia hitos={b.cronologia} />}
     <h2>{t('Qué datos pudieron quedar expuestos', 'Quines dades van poder quedar exposades')}</h2>
-    <Expuestos original={b.datosOriginales} texto={b.datos} expuestos={b.expuestos} />
+    <Expuestos original={b.datosOriginales} texto={b.datos} expuestos={b.expuestos} destacados={b.destacados} />
     <h2>{t('Qué hizo', 'Què va fer')} {b.publica === 'organismo' ? t('la entidad', 'l’entitat') : t('la empresa', 'l’empresa')}</h2>
-    <p>{b.respuesta}</p>
+    <Parrafos texto={b.respuesta} destacados={b.destacados} />
     {b.sancion && (
       <p>
         <a href={enlace('/sanciones/')}>
@@ -134,7 +152,7 @@ const ajeno = esProveedorAjeno(origen, b.empresa, nombre)
       </p>
     )}
     <h2>{t('Qué hacer si te afecta', 'Què fer si t’afecta')}</h2>
-    <p>{b.consejo}</p>
+    <Parrafos texto={b.consejo} destacados={b.destacados} />
     {b.expuestos.length > 0 && (
       <>
         <p>{t(
@@ -169,13 +187,7 @@ const ajeno = esProveedorAjeno(origen, b.empresa, nombre)
     {delSector.length > 0 && (
       <>
         <h2>{t('Otras brechas del sector', 'Altres bretxes del sector')} {sectorLocal(b.sector, ca)}</h2>
-        <ul>
-          {delSector.map((c) => (
-            <li>
-              <a href={enlace(`/brecha/${c.slug}/`)}>{c.nombre}</a> · {fecha(c.fecha, false, ca)} · {c.resumen}
-            </li>
-          ))}
-        </ul>
+        <MismoSector brechas={delSector} />
       </>
     )}
     <p class="note">{t('Última revisión de la ficha:', 'Darrera revisió de la fitxa:')} <time datetime={b.revision}>{fecha(b.revision, false, ca)}</time>.</p>
@@ -185,5 +197,6 @@ const ajeno = esProveedorAjeno(origen, b.empresa, nombre)
       <a href={ruta('brechas', { sector: claveSector(b.sector) }, ca)}>{t('brechas del sector', 'bretxes del sector')} {sectorLocal(b.sector, ca)}</a>.
     </p>
   </article>
+  <AyudaRiesgo />
 </Layout>
 <script src="../../ficha.ts"></script>

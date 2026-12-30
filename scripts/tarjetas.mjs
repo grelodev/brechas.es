@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 import { availableParallelism } from 'node:os'
-import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { createCanvas, GlobalFonts, loadImage } from '@napi-rs/canvas'
 import { encodePng8 } from './png8.mjs'
@@ -42,8 +42,14 @@ async function enParalelo(elementos, limite, tarea) {
 
 export async function tarjetas({ dir, registro }) {
   const { empresas, historial, origenes, sanciones } = registro
-  const carpetaCache = '.astro/cache-tarjetas'
+  // Workers Builds solo conserva esta carpeta entre compilaciones. En otra, cada despliegue tarda dos minutos más.
+  const carpetaCache = 'node_modules/.astro/tarjetas'
   await mkdir(carpetaCache, { recursive: true })
+  const enUso = new Set()
+  const rutaCache = (nombre) => {
+    enUso.add(nombre)
+    return join(carpetaCache, nombre)
+  }
 
   const huellaBuf = await readFile('public/huella.svg')
   const fuentesBuf = []
@@ -160,9 +166,9 @@ export async function tarjetas({ dir, registro }) {
         '\0',
         empresa ? await firmaLogo(empresa) : '',
       ])
-      const enCache = join(carpetaCache, 'og-' + clave + '.png')
-      const exportar = () => {
-        const png8 = encodePng8(ctx.getImageData(0, 0, 1200, 630).data, 1200, 630)
+      const enCache = rutaCache('og-' + clave + '.png')
+      const exportar = async () => {
+        const png8 = await encodePng8(ctx.getImageData(0, 0, 1200, 630).data, 1200, 630)
         return Promise.all([writeFile(file, png8), writeFile(enCache, png8)])
       }
       try {
@@ -435,14 +441,14 @@ export async function tarjetas({ dir, registro }) {
   // El informe tiene una portada horizontal y una lámina vertical descargable.
   for (const ca of [false, true]) {
     const base = ca ? 'ca/2026' : '2026'
-    await writeFile(new URL('og/' + base + '.png', dir), laminaAnual(registro.brechas, ca, false))
-    await writeFile(new URL(base + '/resumen.png', dir), laminaAnual(registro.brechas, ca, true))
+    await writeFile(new URL('og/' + base + '.png', dir), await laminaAnual(registro.brechas, ca, false))
+    await writeFile(new URL(base + '/resumen.png', dir), await laminaAnual(registro.brechas, ca, true))
   }
 
   // Los logos ya están leídos. Respeta el orden del índice: define la posición de cada empresa.
   const firmas = await Promise.all(empresas.map(({ id }) => firmaLogo(id)))
   const firmaMosaico = sha1([`mosaico-48-q50-s6:${columnas}:`, ...firmas])
-  const cacheMosaico = join(carpetaCache, 'mosaico-' + firmaMosaico + '.avif')
+  const cacheMosaico = rutaCache('mosaico-' + firmaMosaico + '.avif')
   const archivoMosaico = new URL(rutaMosaico.slice(1), dir)
   try {
     await copyFile(cacheMosaico, archivoMosaico)
@@ -456,7 +462,7 @@ export async function tarjetas({ dir, registro }) {
     const destino = (path) => new URL(path.slice(1), dir)
     const archivoAvif = destino(miniatura(id))
     const clave = sha1(['avif-64-q45-s4:', await firmaLogo(id)])
-    const enCache = join(carpetaCache, 'logo-' + clave + '.avif')
+    const enCache = rutaCache('logo-' + clave + '.avif')
     try {
       await copyFile(enCache, archivoAvif)
     } catch {
@@ -474,4 +480,10 @@ export async function tarjetas({ dir, registro }) {
     }
     await rm(destino(original(id)))
   })
+
+  // En local se guardan las de otras ramas y las de la muestra. En Cloudflare, solo las de esta compilación:
+  // la carpeta se descarga y se sube entera en cada despliegue.
+  if (process.env.WORKERS_CI)
+    for (const nombre of await readdir(carpetaCache))
+      if (!enUso.has(nombre)) await rm(join(carpetaCache, nombre))
 }
