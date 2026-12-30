@@ -112,6 +112,13 @@ export const banderas: Record<string, Trazo[]> = {
       'M3.5.9l.6 1.2 1.3-.4-.4 1.3 1.2.6-1.2.6.4 1.3-1.3-.4-.6 1.2-.6-1.2-1.3.4L2 4.2.8 3.6 2 3l-.4-1.3 1.3.4z',
     ],
   ],
+  'Reino Unido': [
+    ['#012169', fondo],
+    ['#fff', 'M0 0h3.4L18 9.7V12h-3.4L0 2.3zM18 0h-3.4L0 9.7V12h3.4L18 2.3z'],
+    ['#c8102e', 'M0 0 9 6H7.2L0 1.2zM18 0v1.2L9 7.2V6zM18 12 9 6h1.8l7.2 4.8zM0 12v-1.2L9 4.8V6z'],
+    ['#fff', 'M0 4h6.8V0h4.4v4H18v4h-6.8v4H6.8V8H0z'],
+    ['#c8102e', 'M0 4.8h7.6V0h2.8v4.8H18v2.4h-7.6V12H7.6V7.2H0z'],
+  ],
   'República Checa': [...filas('#fff', '#d12'), ['#148', 'M0 0l9 6-9 6z']],
   Rumanía: columnas('#028', '#fd1', '#c12'),
   Suecia: cruz('#06a', '#fc0'),
